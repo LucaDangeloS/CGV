@@ -6,8 +6,32 @@
 #define ORIGIN_X 100
 #define ORIGIN_Y 100
 #define CUBE_SIZE 1.0f
+
+#define TORSO_SIZE 3.5f
+#define TORSO_WIDTH 0.6f
+#define TORSO_HEIGHT 0.9f
+
+#define HEAD_SIZE 1.0f
+
 #define DEFAULT_LIMB {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}}
 #define NUM_LIMBS 4
+
+/*
+CONTROLS:
+
+W-S rotate joint in X
+A-D rotate joint in Y
+Q-E rotate joint in Z
+
+Right click - open menu
+Left click + drag - move arms like crazy!
+Left click + shift + drag - move legs like crazy!
+
+L - switch the active limb
+C - switch the active joint of the limb
+ESC - Quit program
+
+*/
 
 // Structs
 struct SPHERE {
@@ -32,8 +56,8 @@ struct LIMB {
 
 // Variables
 int AUTO_ROTATE_LEGS = 0;
-GLfloat SPEED = 1.0f;
 int FILL = 1;
+GLfloat SPEED = 1.0f;
 
 // Limb array
 struct LIMB Limbs[NUM_LIMBS] = {
@@ -41,11 +65,10 @@ struct LIMB Limbs[NUM_LIMBS] = {
 };
 
 // The limbs, left arm, right arm, left leg, right leg
-GLfloat LIMB_POSITIONS[][NUM_LIMBS] = {{1.5f, 2.0f}, {-1.5f, 2.0f}, {0.75f, 0.0f}, {-0.75f, 0.0f}};
+GLfloat LIMB_POSITIONS[][NUM_LIMBS] = {{1.4f, 2.1f}, {-1.4f, 2.1f}, {0.75f, 0.0f}, {-0.75f, 0.0f}};
 
-// Auto Rotation
-int AUTO_ROTATION_LIMBS_POS[] = {NUM_LIMBS-1, NUM_LIMBS}; // Rotate the two last limbs, that is, the legs
-int AUTO_ROTATION_N = sizeof(AUTO_ROTATION_LIMBS_POS) / sizeof(int); // Number of limbs to rotate
+int ARMS_POS[] = {0, 1}; // Left arm, right arm
+int LEGS_POS[] = {NUM_LIMBS-2, NUM_LIMBS-1}; // Rotate the two last limbs, that is, the legs
 
 // Active limb and joint pointers
 struct CUBE *ACTIVE_JOINT = &Limbs[0].INNER_CUBE;
@@ -101,7 +124,7 @@ void init()
   glutAddSubMenu("Visual", submenu_1);
   glutAddSubMenu("Speed", submenu_2);
   glutAddMenuEntry("Auto rotate on/off", 2);
-  glutAttachMenu(GLUT_LEFT_BUTTON);
+  glutAttachMenu(GLUT_RIGHT_BUTTON);
 }
 
 void drawSphere() {
@@ -136,19 +159,43 @@ void drawLimb(struct LIMB limb, GLfloat *limb_pos) {
   drawCube(limb.OUTER_CUBE);
 }
 
+void drawTorsoAndHead() {
+  // Draw Torso
+  glColor3f(0.90f, 0.30f, 0.23f);
+  glTranslatef(0.0f, 0.4f, -0.8f);
+  glScalef(TORSO_WIDTH, TORSO_HEIGHT, TORSO_WIDTH);
+  glPopMatrix();
+
+
+  if (FILL)
+    glutSolidCube(TORSO_SIZE);
+  else
+    glutWireCube(TORSO_SIZE);
+
+  // Draw head
+  glColor3f(0.20f, 0.60f, 0.43f);
+  glTranslatef(0.0f, 2.0f, 0.0f);
+  glScalef(2.0f - TORSO_WIDTH, 1.2f, 2.0f - TORSO_WIDTH);
+  if (FILL)
+    glutSolidCube(HEAD_SIZE);
+  else
+    glutWireCube(HEAD_SIZE);
+  glPopMatrix();
+}
+
 void display()
 {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glShadeModel(GL_SMOOTH);
+
+  glLoadIdentity();
+  drawTorsoAndHead();
   
   for (int i = 0; i < NUM_LIMBS; i++) {
     glLoadIdentity();
     drawLimb(Limbs[i], LIMB_POSITIONS[i]);
   }
-
-  // for (int i = 0; i < AUTO_ROTATION_N; i++) {
-  //   Limbs[AUTO_ROTATION_LIMBS_POS[i]].INNER_CUBE.ANGLE_Y += SPEED;
-  // }
+  
 
   glFlush();
   glutSwapBuffers(); /*Forzar el renderizado*/
@@ -162,16 +209,6 @@ void reshape(int w, int h)
     glOrtho(-4.0, 4.0, -4.0, 4.0, -4.0, 4.0); 
     glMatrixMode(GL_MODELVIEW);
 }
-/*
-CONTROLS:
-
-W-S rotate joint in X
-A-D rotate joint in Y
-Q-E rotate joint in Z
-
-L - switch the active limb
-C - switch the active joint of the limb
-*/
 
 void keyboard(unsigned char key, int x, int y)
 {
@@ -233,8 +270,9 @@ void keyboard(unsigned char key, int x, int y)
 
 void timerRotation(int value) {
 	if (AUTO_ROTATE_LEGS) {
-    AUTO_ROTATE_LEGS += value;
-    AUTO_ROTATE_LEGS = AUTO_ROTATE_LEGS % 360;
+    for (int i = 0; i < 2; i++) {
+      Limbs[LEGS_POS[i]].INNER_CUBE.ANGLE_Y += value * SPEED;
+    }
   }
   glutTimerFunc(10, timerRotation, value); 
 }
@@ -242,6 +280,37 @@ void timerRotation(int value) {
 void idle()
 {
   display();
+}
+
+void MoveLegs(int x, int y) {
+  for (int i = 0; i < 2; i++) {
+    int center_x = WIDTH / 2;
+    int center_y = HEIGHT / 2;
+
+    Limbs[LEGS_POS[i]].INNER_CUBE.ANGLE_Z += (x - center_x) * SPEED / 200;
+    Limbs[LEGS_POS[i]].INNER_CUBE.ANGLE_Y += (y - center_y) * SPEED / 200;
+  }
+}
+
+void MoveArms(int x, int y) {
+for (int i = 0; i < 2; i++) {
+    int center_x = WIDTH / 2;
+    int center_y = HEIGHT / 2;
+
+    Limbs[ARMS_POS[i]].INNER_CUBE.ANGLE_Z += (x - center_x) * SPEED / 200;
+    Limbs[ARMS_POS[i]].INNER_CUBE.ANGLE_Y += (y - center_y) * SPEED / 200;
+  }
+}
+
+void moveWithMouse(int button, int state, int x, int y) {
+  // Move Legs
+  if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN && (glutGetModifiers() == GLUT_ACTIVE_SHIFT)) {
+    glutMotionFunc(MoveLegs);
+  } 
+  // Move arms
+  else if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
+    glutMotionFunc(MoveArms);
+  }
 }
 
 int main(int argc, char** argv)
@@ -257,6 +326,7 @@ int main(int argc, char** argv)
     glutIdleFunc(idle);
     glutTimerFunc(10, timerRotation, 1);
     glutKeyboardFunc(keyboard);
+    glutMouseFunc(moveWithMouse);
     glutMainLoop(); 
     return 0;
 }
