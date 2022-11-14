@@ -8,13 +8,13 @@ GLint ancho=500;
 GLint alto=500;
 
 GLfloat angulo[8][3] = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}};
-int relleno,velocidad_automatica,velocidad_automaticac,velocidad_automaticac1,perspectiva =0;
+int relleno, velocidad_automatica, velocidad_automaticac, velocidad_automaticac1, perspectiva =0;
 int articulacion;
-int velocidad =1;
+int velocidad = 1;
 int valor_velocidad;
-int value1=1;
-int value2=1;
-int velocidad_automaticac2= 45;
+int value1 = 1;
+int value2 = 1;
+int velocidad_automaticac2 = 45;
 
 void reshape(int width, int height)
 {
@@ -22,32 +22,32 @@ void reshape(int width, int height)
     glViewport(0, 0, (GLsizei)width, (GLsizei)height);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-     
-		glOrtho(-4.0, 4.0, -4.0, 4.0, -4.0, 10);
+
+	glOrtho(-4.0, 4.0, -4.0, 4.0, -4.0, 10);
 
 	
     glMatrixMode(GL_MODELVIEW);
-  
+
 }
-void timerRotation(int value){
-	  
-	if (velocidad_automaticac1>=45)
+void timerRotation(int value) {
+
+	if (velocidad_automaticac1 >= 45)
 		value1=-1;
-	else if (velocidad_automaticac1<=0)
+	else if (velocidad_automaticac1 <= 0)
 		value1=1;
 	velocidad_automaticac1 += value1;
 	
-	if (velocidad_automaticac2>=45)
+	if (velocidad_automaticac2 >= 45)
 		value2=-1;
-	else if (velocidad_automaticac2<=0)
+	else if (velocidad_automaticac2 <= 0)
 		value2=1;
 	velocidad_automaticac2 += value2;
 	
-	if (velocidad_automaticac==0)
+	if (velocidad_automaticac == 0)
 		velocidad_automatica += value;
     else
 		velocidad_automatica -= value;
-    velocidad_automatica = velocidad_automatica%360;
+    velocidad_automatica = velocidad_automatica % 360;
     glutTimerFunc(10, timerRotation, value); 
 }
 
@@ -212,10 +212,10 @@ void idle()
   
    
 	case 'r':
-	if (velocidad_automaticac==0){
-			velocidad_automaticac=1;}
+	if (velocidad_automaticac == 0){
+			velocidad_automaticac = 1;}
 	else{
-		velocidad_automaticac=0;
+		velocidad_automaticac = 0;
 	}
       break;
       
